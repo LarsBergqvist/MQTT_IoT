@@ -30,6 +30,11 @@ def on_disconnected(client, userdata, disconnect_flags, reason_code, properties)
 def adafruit_connected(client):
     print("Connected to Adafruit IO")
 
+adafruitClient = MQTTClient(ADAFRUIT_IO_USERNAME, ADAFRUIT_IO_KEY, secure=True)
+adafruitClient.on_connect = adafruit_connected
+adafruitClient.connect()
+adafruitClient.loop_background()
+
 def on_message(client, userdata, msg):
     print(str(datetime.datetime.now()) + ": " + msg.topic + " " + str(msg.payload))    
     #
@@ -38,13 +43,12 @@ def on_message(client, userdata, msg):
     key=msg.topic.replace("/", "-").lower()
     print("Publish to Adafruit key: " + key)
 
-    # Initialize the client that should connect to io.adafruit.com
-    adafruitClient = MQTTClient(ADAFRUIT_IO_USERNAME, ADAFRUIT_IO_KEY, secure=True)
-    adafruitClient.on_connect = adafruit_connected
-    adafruitClient.connect()
-    adafruitClient.loop()
-    adafruitClient.publish(key,msg.payload)
-    print("Finished Publish to Adafruit " + key)
+    if not adafruitClient.is_connected():
+        mylogger.logger.warning("Adafruit IO is not connected; skipping publish to %s", key)
+        return
+
+    adafruitClient.publish(key, msg.payload.decode("utf-8"))
+    print("Publish queued for Adafruit IO: " + key)
 
 def try_connect_to_local_broker(client):
     print("trying to connect to local broker")
