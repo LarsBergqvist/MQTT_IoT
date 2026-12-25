@@ -11,8 +11,8 @@ from mylogger import logger
 # and forwards them to a cloud service (Adafruit IO)
 #
 
-def on_connected(client, userdata, flags, rc):
-    print("Connected to local MQTT broker with result code "+str(rc))
+def on_connected(client, userdata, flags, reason_code, properties):
+    print("Connected to local MQTT broker with result code "+str(reason_code))
     client.subscribe("Home/Outdoor/Temperature")
     client.subscribe("Home/Outdoor/Humidity")
     client.subscribe("Home/GroundFloor/Temperature")
@@ -23,7 +23,7 @@ def on_connected(client, userdata, flags, rc):
     client.subscribe("Home/Garage/Temperature")
     client.subscribe("Home/Garage/Humidity")
 
-def on_disconnected(client,userdata,rc):
+def on_disconnected(client, userdata, disconnect_flags, reason_code, properties):
     print("Disconnected from local MQTT broker")
     try_connect_to_local_broker(client)
 
@@ -60,7 +60,7 @@ def try_connect_to_local_broker(client):
 #
 # Initialize the client that should connect to the local MQTT broker
 #
-client = mqtt.Client()
+client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 client.on_connect = on_connected
 client.on_disconnect = on_disconnected
 client.on_message = on_message

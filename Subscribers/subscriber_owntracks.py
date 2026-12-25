@@ -5,8 +5,8 @@ import time
 import json
 from influxdb import InfluxDBClient
 
-def on_connect(client, userdata, flags, rc):
-    print("Connected with result code "+str(rc))
+def on_connect(client, userdata, flags, reason_code, properties):
+    print("Connected with result code "+str(reason_code))
     client.subscribe("owntracks/#")
 
 def on_message(client, userdata, msg):
@@ -46,7 +46,7 @@ def on_message(client, userdata, msg):
 dbclient = InfluxDBClient('192.168.1.58', 8086, 'root', 'root', 'sensordata')
 
 # Initialize the client that should connect to the Mosquitto broker
-client = mqtt.Client()
+client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 client.on_connect = on_connect
 client.on_message = on_message
 connOK=False

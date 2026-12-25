@@ -5,8 +5,8 @@ import time
 from pymongo import MongoClient
 
 
-def on_connect(client, userdata, flags, rc):
-    print("Connected with result code "+str(rc))
+def on_connect(client, userdata, flags, reason_code, properties):
+    print("Connected with result code "+str(reason_code))
     client.subscribe("Home/#")
 
 def on_message(client, userdata, msg):
@@ -37,7 +37,7 @@ db=mongoClient.SensorData
 collection=db.home_data
 
 # Initialize the client that should connect to the Mosquitto broker
-client = mqtt.Client()
+client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 client.on_connect = on_connect
 client.on_message = on_message
 connOK=False
