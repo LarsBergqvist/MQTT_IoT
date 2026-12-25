@@ -14,5 +14,13 @@ See these blog posts:
 <p>https://larsbergqvist.wordpress.com/2017/03/02/influxdb-and-grafana-for-sensor-time-series/
 <p>https://larsbergqvist.wordpress.com/2017/03/26/the-sensor433-library-and-geeetech-transmitters-and-receivers/
 
+## InfluxDB 2.x subscriber
+
+`Subscribers/subscriber_influxdb.py` uses the InfluxDB 2.x Python client. Set
+the constants in `Subscribers/influxdb_credentials.py` before running it.
+`INFLUXDB_TOKEN` should be an API token with write access to the target bucket,
+and `INFLUXDB_ORG` should be the organization that owns that bucket. The URL
+defaults to `http://192.168.1.16:8086` and the bucket defaults to `sensordata`;
+change those constants if needed. Keep the token private.
 
 

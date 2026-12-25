@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 import paho.mqtt.client as mqtt
-import datetime
 import time
-from influxdb import InfluxDBClient
+from datetime import datetime, timezone
+from influxdb_client import InfluxDBClient, Point, WritePrecision
+from influxdb_client.client.write_api import SYNCHRONOUS
+from influxdb_credentials import INFLUXDB_BUCKET, INFLUXDB_ORG, INFLUXDB_TOKEN, INFLUXDB_URL
 
 def on_connect(client, userdata, flags, reason_code, properties):
     print("Connected with result code "+str(reason_code))
@@ -11,7 +13,7 @@ def on_connect(client, userdata, flags, reason_code, properties):
 def on_message(client, userdata, msg):
     print("Received a message on topic: " + msg.topic)
     # Use utc as timestamp
-    receiveTime=datetime.datetime.utcnow()
+    receiveTime=datetime.now(timezone.utc)
     message=msg.payload.decode("utf-8")
     isfloatValue=False
     try:
@@ -25,22 +27,17 @@ def on_message(client, userdata, msg):
     if isfloatValue:
         print(str(receiveTime) + ": " + msg.topic + " " + str(val))
 
-        json_body = [
-            {
-                "measurement": msg.topic,
-                "time": receiveTime,
-                "fields": {
-                    "value": val
-                }
-            }
-        ]
-
-        dbclient.write_points(json_body)
+        point = Point(msg.topic).field("value", val).time(receiveTime, WritePrecision.NS)
+        write_api.write(bucket=INFLUXDB_BUCKET, org=INFLUXDB_ORG, record=point)
         print("Finished writing to InfluxDB")
 
 
 # Set up client for InfluxDB
-dbclient = InfluxDBClient('192.168.1.16', 8086, 'root', 'root', 'sensordata')
+if not INFLUXDB_TOKEN or not INFLUXDB_ORG:
+    raise RuntimeError("Set INFLUXDB_TOKEN and INFLUXDB_ORG in influxdb_credentials.py")
+
+dbclient = InfluxDBClient(url=INFLUXDB_URL, token=INFLUXDB_TOKEN, org=INFLUXDB_ORG)
+write_api = dbclient.write_api(write_options=SYNCHRONOUS)
 
 # Initialize the client that should connect to the Mosquitto broker
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)

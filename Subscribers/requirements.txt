@@ -1,3 +1,3 @@
 paho-mqtt
 adafruit-io
-influxdb
+influxdb-client
