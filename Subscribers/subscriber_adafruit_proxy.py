@@ -39,7 +39,7 @@ def on_message(client, userdata, msg):
     print("Publish to Adafruit feedname: " + feedname)
 
     # Initialize the client that should connect to io.adafruit.com
-    adafruitClient = MQTTClient(ADAFRUIT_IO_USERNAME, ADAFRUIT_IO_KEY,service_port=1883)
+    adafruitClient = MQTTClient(ADAFRUIT_IO_USERNAME, ADAFRUIT_IO_KEY, secure=False)
     adafruitClient.on_connect = adafruit_connected
     adafruitClient.connect()
     adafruitClient.loop()
@@ -70,6 +70,6 @@ while True:
     try:  
         try_connect_to_local_broker(client)
         client.loop_forever()
-    except:
-        print("Exception from client.loop_forever")
+    except Exception:
+        logger.exception("Exception from client.loop_forever")
     time.sleep(20)
