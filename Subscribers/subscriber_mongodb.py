@@ -31,6 +31,7 @@ def on_message(client, userdata, msg):
 
 
 # Set up client for MongoDB
+# mongoClient=MongoClient('192.168.1.186', 27017)
 mongoClient=MongoClient()
 db=mongoClient.SensorData
 collection=db.home_data
