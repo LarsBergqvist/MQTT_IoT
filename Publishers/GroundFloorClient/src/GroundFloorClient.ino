@@ -1,21 +1,23 @@
 //
 // This is an example on MQTT publish from an ESP8266 board
 // to an MQTT broker (I have used a local Mosquitto running on a Raspberry Pi)
-// This example uses the PubSub client library (https://github.com/knolleary/pubsubclient)
-// Install it in the Arduino IDE before compiling the sketch
+// This example uses Moonlight-MQTT to publish sensor readings
 // Sensor values are fetched from an indoor DHT22 sensor and a soil moisture sensor
 
 
 #include <ESP8266WiFi.h>
-#include <PubSubClient.h>
+#include <MoonlightMQTT.h>
 #include "WIFI_and_broker_parameters.h"
+
+using namespace moonlight;
 
 //
 // WIFI and MQTT setup
 //
 #define CLIENT_NAME "GroundFloorClient"
 WiFiClient wifiClient;
-PubSubClient mqttClient(BROKER_IP,BROKER_PORT,wifiClient);
+ArduinoTransport<WiFiClient> mqttTransport(wifiClient);
+StaticClient<1024, 512> mqttClient(mqttTransport);
 
 //
 // Sensor setup
@@ -40,19 +42,32 @@ void setup()
 unsigned long lastTime = 0;
 bool firstTime = true;
 
+char *ftoa(char *buffer, float f);
+
 void loop() 
-{  
+{
+  if (!mqttClient.connected())
+  {
+    connectToWiFiAndBroker();
+  }
+
+  int16_t loopResult = mqttClient.loop();
+  if (loopResult != moonlight::OK)
+  {
+    Serial.print("MQTT loop failed: ");
+    Serial.println(loopResult);
+    return;
+  }
+
   if ( firstTime || (millis() - lastTime > SECONDS_BETWEEN_MEASUREMENTS*1000) ) 
   {
     firstTime = false;
     lastTime = millis();
 
-    if (!mqttClient.connected()) 
+    if (!mqttClient.connected())
     {
-      connectToWiFiAndBroker();
+      return;
     }
-
-    mqttClient.loop();
 
     float h_indoor = dht_indoor.readHumidity();
     float t_indoor = dht_indoor.readTemperature();
@@ -84,16 +99,32 @@ void connectToWiFiAndBroker()
   Serial.println("Connected to WIFI!");
 
   Serial.println("Connecting to broker");
-  while (!mqttClient.connect(CLIENT_NAME)) 
+  ConnectOptions options;
+  options.clientId = CLIENT_NAME;
+  while (true)
   {
-    Serial.print(".");
+    if (!wifiClient.connect(BROKER_IP, BROKER_PORT))
+    {
+      Serial.print(".");
+      delay(1000);
+      continue;
+    }
+
+    int16_t connectResult = mqttClient.connect(options);
+    if (connectResult == moonlight::OK)
+    {
+      break;
+    }
+
+    Serial.print("MQTT connect failed: ");
+    Serial.println(connectResult);
     delay(1000);
   }
   Serial.println("Connected to broker!");
 }
 
 char msg[50];
-void publishFloatValue(float value, char* topic)
+void publishFloatValue(float value, const char* topic)
 {
     if (isnan(value)) 
     {
@@ -104,7 +135,12 @@ void publishFloatValue(float value, char* topic)
     Serial.println("Publishing a new value");
     ftoa(msg,value);
     Serial.println(msg);
-    mqttClient.publish(topic, msg);
+    int16_t publishResult = mqttClient.publish(topic, msg);
+    if (publishResult != moonlight::OK)
+    {
+      Serial.print("MQTT publish failed: ");
+      Serial.println(publishResult);
+    }
 }
 
 char *ftoa(char *buffer, float f)
