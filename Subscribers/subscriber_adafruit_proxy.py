@@ -35,16 +35,16 @@ def on_message(client, userdata, msg):
     #
     # Forward the data to Adafruit IO. Replace topic with a valid feed name
     #
-    feedname=msg.topic.replace("/", "-")
-    print("Publish to Adafruit feedname: " + feedname)
+    key=msg.topic.replace("/", "-").lower()
+    print("Publish to Adafruit key: " + key)
 
     # Initialize the client that should connect to io.adafruit.com
     adafruitClient = MQTTClient(ADAFRUIT_IO_USERNAME, ADAFRUIT_IO_KEY, secure=True)
     adafruitClient.on_connect = adafruit_connected
     adafruitClient.connect()
     adafruitClient.loop()
-    adafruitClient.publish(feedname,msg.payload)
-    print("Finished Publish to Adafruit " + feedname)
+    adafruitClient.publish(key,msg.payload)
+    print("Finished Publish to Adafruit " + key)
 
 def try_connect_to_local_broker(client):
     print("trying to connect to local broker")
