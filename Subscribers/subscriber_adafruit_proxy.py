@@ -15,12 +15,13 @@ def on_connected(client, userdata, flags, rc):
     print("Connected to local MQTT broker with result code "+str(rc))
     client.subscribe("Home/Outdoor/Temperature")
     client.subscribe("Home/Outdoor/Humidity")
-    client.subscribe("Home/Garden/Temperature")
     client.subscribe("Home/GroundFloor/Temperature")
     client.subscribe("Home/GroundFloor/Humidity")
-    client.subscribe("Home/Porch/Motion")
-    client.subscribe("Home/RPI3/Temp")
     client.subscribe("Home/FrontDoor/Status")
+    client.subscribe("Home/Laundry/Temperature")
+    client.subscribe("Home/Laundry/Humidity")
+    client.subscribe("Home/Garage/Temperature")
+    client.subscribe("Home/Garage/Humidity")
 
 def on_disconnected(client,userdata,rc):
     print("Disconnected from local MQTT broker")
@@ -50,7 +51,7 @@ def try_connect_to_local_broker(client):
     connOK=False
     while(connOK == False):
         try:
-            client.connect("192.168.1.16", 1883, 60)
+            client.connect("192.168.1.58", 1883, 60)
             connOK = True
         except:
             connOK = False

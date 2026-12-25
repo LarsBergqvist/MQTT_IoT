@@ -43,7 +43,7 @@ def on_message(client, userdata, msg):
 
 
 # Set up client for InfluxDB
-dbclient = InfluxDBClient('192.168.1.16', 8086, 'root', 'root', 'sensordata')
+dbclient = InfluxDBClient('192.168.1.58', 8086, 'root', 'root', 'sensordata')
 
 # Initialize the client that should connect to the Mosquitto broker
 client = mqtt.Client()

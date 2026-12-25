@@ -49,7 +49,7 @@ client.on_message = on_message
 connOK=False
 while(connOK == False):
     try:
-        client.connect("192.168.1.16", 1883, 60)
+        client.connect("192.168.1.58", 1883, 60)
         connOK = True
     except:
         connOK = False
