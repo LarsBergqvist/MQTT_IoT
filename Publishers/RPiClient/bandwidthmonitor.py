@@ -12,7 +12,7 @@ def publish_message(topic, message):
     print("Publishing to MQTT topic: " + topic)
     print("Message: " + message)
 
-    publish.single(topic, message, hostname="192.168.1.16")
+    publish.single(topic, message, hostname="192.168.1.58")
 
 if __name__ == '__main__':
     if len(sys.argv) != 2:

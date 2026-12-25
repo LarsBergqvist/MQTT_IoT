@@ -8,7 +8,7 @@ import time
 
 def get_temp():
     temp = check_output(["vcgencmd","measure_temp"]).decode("UTF-8")
-    return(findall("\d+\.\d+",temp)[0])
+    return(findall(r"\d+\.\d+",temp)[0])
 
 def get_disk_usage():
     return str(psutil.disk_usage('/').percent)
@@ -23,7 +23,7 @@ def publish_message(topic, message):
     print("Publishing to MQTT topic: " + topic)
     print("Message: " + message)
 
-    publish.single(topic, message, hostname="192.168.1.16")
+    publish.single(topic, message, hostname="192.168.1.58")
 
 if __name__ == '__main__':
     if len(sys.argv) != 2:
