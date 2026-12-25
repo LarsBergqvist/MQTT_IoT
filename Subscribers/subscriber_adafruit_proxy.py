@@ -4,7 +4,7 @@ import datetime
 import time
 from Adafruit_IO import MQTTClient
 from adafruit_credentials import ADAFRUIT_IO_USERNAME, ADAFRUIT_IO_KEY
-from mylogger import logger
+import mylogger
 
 #
 # Subscribes to messages via a local MQTT broker
@@ -35,11 +35,11 @@ def on_message(client, userdata, msg):
     #
     # Forward the data to Adafruit IO. Replace topic with a valid feed name
     #
-    feedname=msg.topic.replace("/","_")
+    feedname=msg.topic.replace("/", "-")
     print("Publish to Adafruit feedname: " + feedname)
 
     # Initialize the client that should connect to io.adafruit.com
-    adafruitClient = MQTTClient(ADAFRUIT_IO_USERNAME, ADAFRUIT_IO_KEY, secure=False)
+    adafruitClient = MQTTClient(ADAFRUIT_IO_USERNAME, ADAFRUIT_IO_KEY, secure=True)
     adafruitClient.on_connect = adafruit_connected
     adafruitClient.connect()
     adafruitClient.loop()
@@ -71,5 +71,5 @@ while True:
         try_connect_to_local_broker(client)
         client.loop_forever()
     except Exception:
-        logger.exception("Exception from client.loop_forever")
+        mylogger.logger.exception("Exception from client.loop_forever")
     time.sleep(20)
